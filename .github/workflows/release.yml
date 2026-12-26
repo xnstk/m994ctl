@@ -45,6 +45,6 @@ jobs:
           chmod +x "$D/install.sh"
           tar -C dist -czf m994ctl-linux-x86_64.tar.gz m994ctl-linux-x86_64
       - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, "refs/tags/")
+        if: startsWith(github.ref, 'refs/tags/')
         with:
           files: m994ctl-linux-x86_64.tar.gz
