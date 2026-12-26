@@ -1,5 +1,5 @@
 pkgname=m994ctl
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Конфигуратор мыши Redragon M994 3-Mode для Linux (GUI + CLI + фикс 25мс)"
 arch=('x86_64')
