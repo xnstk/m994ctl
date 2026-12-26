@@ -1,66 +1,23 @@
-# Redragon M994 Configurator для Linux (`m994ctl` + `m994gui`)
+**English** | [Русский](README.ru.md)
 
-Нативный конфигуратор для беспроводной игровой мыши **Redragon M994 (3-Mode, сенсор PixArt PAW3395)** под Linux на языке Rust (прямая работа через `/dev/hidraw*` без Wine/Proton).
+# Redragon M994 3-Mode Configurator for Linux (`m994ctl` + `m994gui`)
 
-> **Примечание о разработке (Vibe-coded):**
-> Проект полностью создан в формате **вайбкодинга (vibe-coding)** при помощи ИИ — от реверс-инжиниринга USB HID-протокола и карты EEPROM до написания библиотеки, CLI, графического интерфейса на `egui` и упаковки в пакет Arch Linux. Протестировано на реальном железе (Arch Linux + Hyprland, 2.4G ресивер `25a7:fa7c`).
+Native Rust configurator (GUI + CLI) for the **Redragon M994 3-Mode Wireless Gaming Mouse (PixArt PAW3395)** over `/dev/hidraw*` — no Wine/Proton needed.
 
-## Возможности
+## Supported Devices
+- **2.4G Wireless Receiver:** `25a7:fa7c`
+- **USB Wired:** `25a7:fa7b`
 
-- **Графический интерфейс (`m994gui`)** на `eframe/egui` с 5 темами оформления (*Redragon Dark, Midnight Cyan, Emerald Matrix, Violet Cyber, Light Clean*).
-- **CLI-утилита (`m994ctl`)** для терминала и биндов Hyprland.
-- **DPI и сенсор**:
-  - До 8 ступеней DPI (`50–26000`, шаг `50`), независимые оси X/Y.
-  - Частота опроса: `125 / 250 / 500 / 1000 Hz`.
-  - `LOD` (`1` / `2` мм), `Debounce` (`0–20` мс), таймер сна (`10–600` сек), `Motion Sync`, `Angle Snapping`, `Ripple Control`.
-- **Подсветка колёсика**:
-  - Аппаратные режимы: Выкл / Постоянный / Дыхание, яркость (`1–10`), скорость (`1–5`), отключение при движении, единый цвет для всех ступеней.
-  - Программные эффекты (пока открыто окно): Радуга, Два цвета, Индикатор батареи.
-- **Кнопки, автокликер и макросы**:
-  - Переназначение 6 программируемых кнопок + скрытых слотов платы и колеса.
-  - Автокликер на **ЛКМ** и **ПКМ** (аппаратный максимум по 2.4G — ~62–63 клика/сек на `8 мс`).
-  - Редактор и запись аппаратных макросов в EEPROM мыши (`0x0300+`).
-- **Профили и сброс**: сохранение/загрузка локальных профилей (`~/.config/m994ctl/profiles/`) и аппаратный сброс к заводским настройкам (`cmd 0x09`).
-- **Системная интеграция (Arch / Hyprland)**: правило `udev` и встроенный переключатель фикса `libinput` (снимает программный лимит 25 мс на частые клики).
+## Features
+- **GUI (`m994gui`)** (`eframe/egui`, Wayland & X11, 5 themes) + **CLI (`m994ctl`)**
+- **Sensor:** up to 8 DPI stages (`50-26000`, X/Y), polling `125-1000 Hz`, LOD, Debounce, Motion Sync, Angle Snapping, Ripple Control
+- **RGB Wheel:** hardware modes + battery indicator & rainbow software effects
+- **Buttons & Macros:** remap 6 buttons, LMB/RMB auto-clicker (~62-63 CPS), EEPROM macros (`0x0300+`)
+- **25ms libinput fix:** built-in toggle for `/etc/libinput/local-overrides.quirks`
 
-## Поддерживаемые устройства
+## Install
+- **Arch Linux:** `sudo pacman -U m994ctl-*.pkg.tar.zst` (from Releases)
+- **Any Linux:** extract `m994ctl-linux-x86_64.tar.gz` and run `sudo ./install.sh`
+- **Build:** `cargo build --release --locked`
 
-- **2.4G Wireless Receiver**: `25a7:fa7c`
-- **USB Wired**: `25a7:fa7b` *(использует тот же VID и HID-интерфейс)*
-
-## Установка на Arch Linux
-
-### Вариант 1: Готовый пакет из Releases (рекомендуется)
-Скачайте `m994ctl-0.1.0-1-x86_64.pkg.tar.zst` из раздела **Releases** (при желании сверьте `SHA256SUMS.txt`) и установите через `pacman`:
-```bash
-sudo pacman -U m994ctl-0.1.0-1-x86_64.pkg.tar.zst
-```
-Пакет сам установит `m994gui`, `m994ctl`, ярлык с иконкой, правило `/etc/udev/rules.d/99-m994.rules` и фикс `libinput` (`/etc/libinput/local-overrides.quirks`).
-
-> После первой установки **перезайдите в сессию Hyprland/Wayland**, чтобы активировался фикс `25 мс` в `libinput`.
-
-### Вариант 2: Сборка из исходников
-```bash
-git clone https://github.com/rectoguser/m994ctl.git
-cd m994ctl
-cargo build --release
-makepkg -si
-```
-
-## Использование CLI (`m994ctl`)
-
-```bash
-m994ctl status                  # Статус, батарея, активный DPI и параметры
-m994ctl rate 1000               # Частота опроса: 125, 250, 500, 1000
-m994ctl dpi set 1 1600          # Задать 1600 DPI для 1-й ступени
-m994ctl dpi active 2            # Переключить на 2-ю ступень
-m994ctl color 1 ff0000          # Цвет 1-й ступени (HEX)
-m994ctl debounce 8              # Debounce (мс)
-m994ctl lod 1                   # LOD (1 или 2)
-m994ctl dump                    # Дамп EEPROM (0x0000..0x00B4)
-```
-
-## Лицензия
-
-Исходный код проекта распространяется под лицензией **MIT** (см. файл `LICENSE`).  
-Логотип Redragon (`assets/logo.png`) принадлежит его правообладателю и используется исключительно для оформления.
+> MIT License. Tested on Arch Linux + Hyprland (`25a7:fa7c`).

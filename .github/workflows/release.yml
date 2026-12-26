@@ -1,0 +1,50 @@
+name: Release Build
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev libxi-dev libxcb-randr0-dev pkg-config
+      - run: cargo build --release --locked
+      - name: Package tarball
+        run: |
+          D=dist/m994ctl-linux-x86_64
+          mkdir -p "$D"
+          cp target/release/m994ctl target/release/m994gui assets/logo.png "$D/"
+          cat > "$D/99-m994.rules" << "EOF"
+          SUBSYSTEM=="hidraw", ATTRS{idVendor}=="25a7", ATTRS{idProduct}=="fa7b", MODE="0660", TAG+="uaccess"
+          SUBSYSTEM=="hidraw", ATTRS{idVendor}=="25a7", ATTRS{idProduct}=="fa7c", MODE="0660", TAG+="uaccess"
+          EOF
+          cat > "$D/m994gui.desktop" << "EOF"
+          [Desktop Entry]
+          Name=Redragon M994
+          Exec=m994gui
+          Icon=m994gui
+          Terminal=false
+          Type=Application
+          Categories=Settings;HardwareSettings;
+          EOF
+          cat > "$D/install.sh" << "EOF"
+          #!/bin/sh
+          set -e
+          install -Dm755 m994ctl /usr/local/bin/m994ctl
+          install -Dm755 m994gui /usr/local/bin/m994gui
+          install -Dm644 logo.png /usr/share/pixmaps/m994gui.png
+          install -Dm644 m994gui.desktop /usr/share/applications/m994gui.desktop
+          install -Dm644 99-m994.rules /etc/udev/rules.d/99-m994.rules
+          udevadm control --reload-rules && udevadm trigger
+          echo "Installed m994ctl and m994gui"
+          EOF
+          chmod +x "$D/install.sh"
+          tar -C dist -czf m994ctl-linux-x86_64.tar.gz m994ctl-linux-x86_64
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, "refs/tags/")
+        with:
+          files: m994ctl-linux-x86_64.tar.gz
